@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviator Tracker Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-panel: #1e293b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        /* SECTIONS */
+        .panel-section {
+            background: var(--bg-panel);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .section-header {
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .section-header:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .section-header h3 {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toggle-icon {
+            font-size: 10px;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .panel-section.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section-content {
+            padding: 12px;
+            display: block;
+        }
+
+        .panel-section.collapsed .section-content {
+            display: none;
+        }
+
+        /* CONTROLS */
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .label {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 11px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .action-btn.secondary {
+            background: var(--border);
+        }
+
+        .action-btn.secondary:hover {
+            background: #475569;
+        }
+
+        .action-btn.small {
+            padding: 4px 8px;
+            font-size: 10px;
+        }
+
+        .text-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 11px;
+            text-decoration: underline;
+        }
+
+        .text-btn:hover {
+            color: var(--text-main);
+        }
+
+        /* INPUTS */
+        .number-input {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 4px;
+            border-radius: 4px;
+            width: 40px;
+            text-align: center;
+        }
+
+        /* SWITCH */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 32px;
+            height: 18px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--success);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(14px);
+        }
+
+        /* STATUS BOX */
+        .status-box {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px;
+            margin-top: 8px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+            /* Default red */
+            display: inline-block;
+        }
+
+        .status-indicator.active {
+            background: #22c55e;
+            box-shadow: 0 0 5px #22c55e;
+        }
+
+        .value-display {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* HISTORY GRID */
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 5px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .history-item.win {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .history-item.loss {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .history-item.system {
+            border: 1px solid var(--primary);
+        }
+
+        /* STATUS BADGE */
+        .status-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: var(--border);
+            color: var(--text-muted);
+        }
+
+        /* SCOLLBAR */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <img src="icons/icon48.png" width="20" height="20" alt="Logo">
+            <h1>Aviator Tracker</h1>
+        </div>
+        <div class="status-indicator" id="global-status" title="Conexión Extension"></div>
+    </header>
+
+    <!-- INFO PARTIDA -->
+    <div
+        style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-radius: 8px; padding: 10px; margin-bottom: 10px; border: 1px solid var(--border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+            <span style="font-size: 11px; color: #94a3b8;">PARTIDA ACTUAL:</span>
+            <span id="partida-number" style="font-weight: bold; font-size: 13px; color: #facc15;">#1</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; color: #94a3b8;">RONDA:</span>
+            <span id="ronda-number" style="font-weight: bold; font-size: 13px; color: #fff;">0</span>
+        </div>
+        <div
+            style="margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 5px; font-size: 10px; text-align: center; color: #64748b;">
+            <span id="session-time">00:00:00</span>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE RASTREO SIMPLIFICADA (SOLO OCR) -->
+    <div class="panel-section">
+        <div class="section-header">
+            <h3>🎯 Rastreo</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div id="tracking-section" class="section-content">
+            <!-- Solo Contenido OCR -->
+            <div id="ocr-tracking-container">
+                <div class="control-row" style="margin-bottom: 10px;">
+                    <button id="btn-calibrate-ocr" class="action-btn"
+                        style="flex: 1; min-height: 35px; border: 1px solid #22c55e;">🔍 Capturar Zona
+                        Multiplicador</button>
+                    <button id="btn-reset-ocr" class="action-btn secondary" style="width: 40px;"
+                        title="Reset">🗑️</button>
+                </div>
+
+                <div class="control-row">
+                    <span class="label">Activar Rastreo</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-ocr">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="status-box" id="ocr-status-box">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                        <span style="color: #94a3b8; font-size: 12px;">Último Valor:</span>
+                        <div id="python-status-indicator" class="status-indicator" title="Servidor Python"></div>
+                    </div>
+                    <div class="value-display" id="ocr-value-display">--</div>
+                    <div style="font-size: 10px; color: #64748b; text-align: right; margin-top: 2px;"
+                        id="ocr-timestamp"></div>
+                </div>
+
+                <!-- Consola de Depuración OCR -->
+                <div id="ocr-console-container" style="margin-top: 10px;">
+                    <div
+                        style="font-size: 10px; color: #94a3b8; margin-bottom: 4px; display: flex; justify-content: space-between;">
+                        <span>📟 CONSOLA DE DIAGNÓSTICO</span>
+                        <span id="preview-fps" style="color: #64748b;">-- fps</span>
+                    </div>
+                    <div id="ocr-log-console"
+                        style="background: #000; height: 80px; border: 1px solid #334155; border-radius: 4px; padding: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 10px; color: #22c55e; overflow-y: auto; line-height: 1.2; text-shadow: 0 0 2px rgba(34, 197, 94, 0.4);">
+                        <div style="color: #64748b;">> Esperando inicio...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN HISTORIAL -->
+    <div class="panel-section">
+        <div class="section-header">
+            <h3>📜 Historial</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div id="history-section" class="section-content">
+            <div id="history-container" class="history-grid">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <div style="margin-top: 8px; text-align: right;">
+                <button id="btn-clear-history" class="text-btn">Limpiar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN CALIBRACIÓN DE BOTONES -->
+    <div class="panel-section">
+        <div class="section-header">
+            <h3>⚙️ Calibración de Botones</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div id="calibration-section" class="section-content">
+            <div
+                style="margin-bottom: 10px; font-size: 11px; color: #cbd5e1; background: rgba(59, 130, 246, 0.1); padding: 8px; border-radius: 4px;">
+                <b>Instrucciones:</b><br>
+                1. Click "Calibrar".<br>
+                2. Click en botones de apuesta para añadir puntos.<br>
+                3. ENTER para Guardar.
+            </div>
+
+            <!-- Botón 1 -->
+            <div style="margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px;">
+                <div class="control-row">
+                    <span class="label">Botón 1 (Izquierda)</span>
+                    <span id="status-cal-1" class="status-badge" style="background: #ef4444;">No calib.</span>
+                </div>
+                <div class="control-row">
+                    <button id="btn-cal-1" class="action-btn" style="flex: 1;">🎯 Calibrar Btn 1</button>
+                    <button id="btn-reset-cal-1" class="action-btn secondary" style="width: 30px;">🗑️</button>
+                </div>
+            </div>
+
+            <!-- Botón 2 -->
+            <div>
+                <div class="control-row">
+                    <span class="label">Botón 2 (Derecha)</span>
+                    <span id="status-cal-2" class="status-badge" style="background: #ef4444;">No calib.</span>
+                </div>
+                <div class="control-row">
+                    <button id="btn-cal-2" class="action-btn" style="flex: 1;">🎯 Calibrar Btn 2</button>
+                    <button id="btn-reset-cal-2" class="action-btn secondary" style="width: 30px;">🗑️</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN SNIPER TRIGGER -->
+    <div class="panel-section">
+        <div class="section-header">
+            <h3>🎯 Sniper Trigger</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div id="sniper-section" class="section-content">
+            <div class="control-row">
+                <span class="label">Activar Sniper</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-sniper">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <div class="control-row" style="margin-top: 8px;">
+                <span class="label">Sonido Alerta</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-sound">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <!-- Filtros Visuales (Checklist) -->
+            <div id="filters-status-container"
+                style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN APUESTA EXPONENCIAL -->
+    <div class="panel-section">
+        <div class="section-header">
+            <h3>🚀 Apuesta Exponencial</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div id="exponential-section" class="section-content">
+            <!-- (Configuración existente) -->
+            <div class="control-row">
+                <span class="label">Sistema 1</span>
+                <div style="display:flex; gap: 5px;">
+                    <button id="btn-cal-exp-1" class="action-btn small">Calibrar</button>
+                    <button id="btn-test-exp-1" class="action-btn small secondary">Test</button>
+                </div>
+            </div>
+            <div class="control-row" style="margin-top:5px;">
+                <span class="label">Sistema 2</span>
+                <div style="display:flex; gap: 5px;">
+                    <button id="btn-cal-exp-2" class="action-btn small">Calibrar</button>
+                    <button id="btn-test-exp-2" class="action-btn small secondary">Test</button>
+                </div>
+            </div>
+            <!-- Toggle Post-Win -->
+            <div class="control-row"
+                style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 5px;">
+                <span class="label" title="Apostar tras victoria detectada en OCR">Apostar Post-Win (4s)</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-exp-trigger">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DIAGNÓSTICO -->
+    <div class="panel-section">
+        <div class="section-header">
+            <h3>🔍 Diagnóstico de Clicks</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div id="diagnostic-section" class="section-content">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                <div class="status-box" style="text-align: center;">
+                    <span style="font-size: 18px; font-weight: bold;" id="diag-total-clicks">0</span><br>
+                    <span style="font-size: 10px; color: #94a3b8;">Clicks (Partida)</span>
+                </div>
+                <div class="status-box" style="text-align: center;">
+                    <span style="font-size: 18px; font-weight: bold; color: #ef4444;" id="diag-errors">0</span><br>
+                    <span style="font-size: 10px; color: #94a3b8;">Errores</span>
+                </div>
+            </div>
+
+            <div class="control-row" style="margin-top: 10px;">
+                <button id="btn-test-click" class="action-btn">🖱️ Prueba Click Simple</button>
+                <button id="btn-test-sound" class="action-btn secondary">🔊</button>
+            </div>
+
+            <div class="control-row" style="margin-top: 5px;">
+                <button id="btn-test-calibration" class="action-btn" style="background: #8b5cf6; width: 100%;">🚀 Test
+                    Visual Calibrado</button>
+            </div>
+
+            <div style="margin-top: 10px; text-align: right;">
+                <button id="btn-clear-diag" class="text-btn">Limpiar Historial</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN BYPASS -->
+    <div class="panel-section">
+        <div class="section-header">
+            <h3>🛡️ Bypass de Diálogos</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div id="bypass-section" class="section-content">
+            <div class="control-row">
+                <span class="label">Cierres Automáticos:</span>
+                <span id="bypass-count" style="font-weight: bold; color: #22c55e;">0</span>
+            </div>
+            <div class="control-row">
+                <span class="label">Recargas por Sesión:</span>
+                <span id="bypass-reloads" style="font-weight: bold; color: #f59e0b;">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DB -->
+    <div class="panel-section">
+        <div class="section-header">
+            <h3>🗄️ Base de Datos</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div id="db-section" class="section-content">
+            <!-- Controles Globales -->
+            <div class="control-row" style="margin-bottom: 10px;">
+                <button id="btn-new-game" class="action-btn" style="background: #10b981; flex: 1;">✨ Nueva
+                    Partida</button>
+            </div>
+            <div class="control-row" style="margin-bottom: 10px;">
+                <button id="btn-open-db" class="action-btn secondary" style="width: 100%;">📊 Ver / Ocultar
+                    Datos</button>
+            </div>
+
+            <!-- DB VIEW (Initially Hidden) -->
+            <div id="db-view-container"
+                style="display: none; margin-top: 10px; border-top: 1px solid #334155; padding-top: 10px;">
+                <div class="control-row">
+                    <span class="label" id="db-total-count">Registros: 0</span>
+                    <button id="btn-export-db" class="text-btn">💾 TXT</button>
+                    <button id="btn-clear-db" class="text-btn" style="color: #ef4444;">🗑️</button>
+                </div>
+                <div style="max-height: 200px; overflow-y: auto; margin-top: 5px; border: 1px solid #334155;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                        <thead style="background: #1e293b; position: sticky; top: 0;">
+                            <tr>
+                                <th style="padding: 4px; text-align: left;">P.</th>
+                                <th style="padding: 4px; text-align: left;">R.</th>
+                                <th style="padding: 4px; text-align: right;">Multi</th>
+                                <th style="padding: 4px; text-align: right;">Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody id="db-table-body">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="sidepanel.js"></script>
+
+</body>
+
+</html>
